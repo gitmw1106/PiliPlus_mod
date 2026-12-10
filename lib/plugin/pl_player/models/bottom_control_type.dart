@@ -13,4 +13,6 @@ enum BottomControlType {
   dmChart,
   qa,
   aiTranslate,
+  scheduleExit,
+  playRepeat,
 }

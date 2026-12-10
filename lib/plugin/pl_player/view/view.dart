@@ -41,6 +41,7 @@ import 'package:PiliPlus/plugin/pl_player/models/data_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/double_tap_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/gesture_type.dart';
+import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/app_bar_ani.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/backward_seek.dart';
@@ -49,6 +50,7 @@ import 'package:PiliPlus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/forward_seek.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/mpv_convert_webp.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/play_pause_btn.dart';
+import 'package:PiliPlus/services/shutdown_timer_service.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/connectivity_utils.dart';
@@ -842,6 +844,53 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         },
       ),
 
+      /// 定时关闭（播放器底部入口）
+      BottomControlType.scheduleExit => ComBtn(
+        width: widgetWidth,
+        height: 30,
+        tooltip: '定时关闭',
+        icon: const Icon(
+          Icons.hourglass_top_outlined,
+          size: 22,
+          color: Colors.white,
+        ),
+        onTap: () => shutdownTimerService.showScheduleExitDialog(
+          context,
+          isFullScreen: isFullScreen,
+        ),
+      ),
+
+      /// 播放顺序（播放器底部入口）
+      BottomControlType.playRepeat => PopupMenuButton<PlayRepeat>(
+        tooltip: '播放顺序',
+        requestFocus: false,
+        initialValue: plPlayerController.playRepeat,
+        color: Colors.black.withValues(alpha: 0.8),
+        onSelected: plPlayerController.setPlayRepeat,
+        itemBuilder: (context) => PlayRepeat.values
+            .map(
+              (type) => PopupMenuItem<PlayRepeat>(
+                height: 35,
+                padding: const EdgeInsets.only(left: 30),
+                value: type,
+                child: Text(
+                  type.label,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
+            )
+            .toList(),
+        child: SizedBox(
+          width: widgetWidth,
+          height: 30,
+          child: const Icon(
+            Icons.repeat,
+            size: 22,
+            color: Colors.white,
+          ),
+        ),
+      ),
+
       /// 全屏
       BottomControlType.fullscreen => ComBtn(
         width: widgetWidth,
@@ -879,6 +928,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       .subtitle,
       .speed,
       if (isNotFileSource && flag) .qa,
+      if (Platform.isAndroid || Platform.isIOS) ...[.scheduleExit, .playRepeat],
       if (!plPlayerController.isDesktopPip) .fullscreen,
     ];
     return PlayerBar(

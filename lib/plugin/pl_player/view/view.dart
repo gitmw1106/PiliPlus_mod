@@ -861,34 +861,49 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 播放顺序（播放器底部入口）
-      BottomControlType.playRepeat => PopupMenuButton<PlayRepeat>(
-        tooltip: '播放顺序',
-        requestFocus: false,
-        initialValue: plPlayerController.playRepeat,
-        color: Colors.black.withValues(alpha: 0.8),
-        onSelected: plPlayerController.setPlayRepeat,
-        itemBuilder: (context) => PlayRepeat.values
-            .map(
-              (type) => PopupMenuItem<PlayRepeat>(
-                height: 35,
-                padding: const EdgeInsets.only(left: 30),
-                value: type,
-                child: Text(
-                  type.label,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
+      BottomControlType.playRepeat => StatefulBuilder(
+        builder: (context, setState) {
+          final currentRepeat = plPlayerController.playRepeat;
+          return PopupMenuButton<PlayRepeat>(
+            tooltip: '播放顺序：${currentRepeat.label}',
+            requestFocus: false,
+            initialValue: currentRepeat,
+            color: Colors.black.withValues(alpha: 0.8),
+            onSelected: (type) {
+              plPlayerController.setPlayRepeat(type);
+              // setPlayRepeat 本身不刷新 UI，这里手动重建以即时更新勾选状态与图标
+              setState(() {});
+            },
+            itemBuilder: (context) => PlayRepeat.values
+                .map(
+                  (type) => PopupMenuItem<PlayRepeat>(
+                    height: 35,
+                    padding: const EdgeInsets.only(left: 30),
+                    value: type,
+                    child: Text(
+                      type.label,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ),
+                )
+                .toList(),
+            child: SizedBox(
+              width: widgetWidth,
+              height: 30,
+              child: Icon(
+                switch (currentRepeat) {
+                  PlayRepeat.singleCycle => Icons.repeat_one,
+                  PlayRepeat.listCycle => Icons.repeat,
+                  PlayRepeat.autoPlayRelated => Icons.queue_play_next,
+                  PlayRepeat.listOrder => Icons.arrow_forward,
+                  PlayRepeat.pause => Icons.pause_circle_outline,
+                },
+                size: 22,
+                color: Colors.white,
               ),
-            )
-            .toList(),
-        child: SizedBox(
-          width: widgetWidth,
-          height: 30,
-          child: const Icon(
-            Icons.repeat,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
+            ),
+          );
+        },
       ),
 
       /// 全屏
